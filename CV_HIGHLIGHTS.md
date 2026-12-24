@@ -7,7 +7,7 @@ Use the sections below directly on your **CV / Resume**, **LinkedIn profile**, o
 ## Resume Project Entry (Copy-Ready)
 
 ### Event-Driven Serverless Media Processing Pipeline | Google Cloud Platform (GCP)
-*Hands-On Cloud Engineering Lab Portfolio — Associate Cloud Engineer Track* | *[Link to your GitHub Repo]*
+*Hands-On Cloud Engineering Lab Portfolio — Associate Cloud Engineer Track* | [github.com/mufeezahmad/gcp-associate-cloud-engineer](https://github.com/mufeezahmad/gcp-associate-cloud-engineer)
 
 - Architected and deployed an **event-driven serverless image processing pipeline** on Google Cloud using **Cloud Storage**, **Cloud Run Functions (2nd Gen, Node.js 22)**, **Eventarc**, and **Cloud Pub/Sub** in the `us-east4` region.
 - Configured automated **Cloud Storage object-finalized triggers** to process uploaded JPEG/PNG files with `sharp`, generating `64x64` thumbnails with built-in loop-prevention logic and publishing completion events to a **Pub/Sub** topic.
