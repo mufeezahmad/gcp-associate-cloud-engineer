@@ -1,0 +1,23 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Node / local test artifacts
+node_modules/
+npm-debug.log*
+.env
+.env.*
+
+# GCP credentials & keys (NEVER commit service account keys!)
+*.json.key
+*credentials*.json
+*service-account*.json
+*.pem
+*.p12
