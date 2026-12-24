@@ -15,8 +15,9 @@ Each lab folder includes:
 
 | Lab ID | Lab Title | Course / Skill Badge | Key GCP Services | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **GSP315** | [Set Up an App Dev Environment on Google Cloud: Challenge Lab](./gsp315-app-dev-environment-challenge/README.md) | Set Up an App Dev Environment on Google Cloud | Cloud Storage, Pub/Sub, Cloud Run Functions (2nd Gen), Eventarc, IAM | Completed (Badge Earned) |
-| **GSP322** | [Build a Secure Google Cloud Network: Challenge Lab](./gsp322-build-secure-gcp-network-challenge/README.md) | Build a Secure Google Cloud Network *(Intermediate)* | VPC, Subnets, Firewall Rules, Network Tags, IAP TCP Forwarding, Bastion Host, Compute Engine | Completed (Badge Earned + Screenshots) |
+| **GSP315** | [Set Up an App Dev Environment on Google Cloud: Challenge Lab](./gsp315-app-dev-environment-challenge/README.md) | Set Up an App Dev Environment on Google Cloud *(Week 2 ★)* | Cloud Storage, Pub/Sub, Cloud Run Functions (2nd Gen), Eventarc, IAM | Completed (Badge Earned) |
+| **GSP322** | [Build a Secure Google Cloud Network: Challenge Lab](./gsp322-build-secure-gcp-network-challenge/README.md) | Build a Secure Google Cloud Network *(Intermediate)* | VPC, Subnets, Firewall Rules, Network Tags, IAP TCP Forwarding, Bastion Host, Compute Engine | Completed (Badge Earned + 5 Screenshots) |
+| **GSP313** | [Implement Load Balancing on Compute Engine: Challenge Lab](./gsp313-implement-load-balancing-challenge/README.md) | Implementing Cloud Load Balancing for Compute Engine *(Week 1 ★)* | Compute Engine, Startup Scripts, Network LB (Target Pool), Global HTTP ALB, Instance Templates, MIGs, Health Checks | Completed (18 Screenshots) |
 
 ---
 
