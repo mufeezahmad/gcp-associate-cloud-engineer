@@ -10,7 +10,7 @@ Each term has its own dedicated page with:
 
 ---
 
-## Terms Covered So Far
+## Storage, Serverless & Messaging (`GSP315`)
 
 | Term | Short Summary | Guide |
 | :--- | :--- | :--- |
@@ -19,6 +19,26 @@ Each term has its own dedicated page with:
 | **Cloud Run Function (2nd Gen)** | Small piece of code that runs automatically on demand without managing servers | [cloud-run-function.md](./cloud-run-function.md) |
 | **Event Trigger & Eventarc** | The "alarm bell" that detects an event (like a file upload) and runs your code | [event-trigger-eventarc.md](./event-trigger-eventarc.md) |
 | **Code Deployment, Runtime & Entry Point** | How your code is packaged, which engine runs it, and which function starts first | [code-deployment-runtime.md](./code-deployment-runtime.md) |
+
+---
+
+## Networking, Compute & Zero-Trust Security (`GSP322`)
+
+| Term | Short Summary | Guide |
+| :--- | :--- | :--- |
+| **VPC Network, Subnets & CIDR** | Your private cloud neighborhood, its streets (subnets), and IP address ranges | [vpc-network-and-subnets.md](./vpc-network-and-subnets.md) |
+| **VPC Firewall Rules (Ingress & Egress)** | The security gatekeeper allowing or blocking incoming/outgoing VM traffic by priority | [firewall-rules-ingress-egress.md](./firewall-rules-ingress-egress.md) |
+| **VM Network Tags & Target Tags** | Labels ("wristbands") on VMs that tell firewall rules exactly which servers to protect | [network-tags.md](./network-tags.md) |
+| **Bastion Host (Jump Box)** | A single locked-down checkpoint VM used to reach private internal servers safely | [bastion-host.md](./bastion-host.md) |
+| **IAP TCP Forwarding** | Google's identity-checked encrypted tunnel (`35.235.240.0/20`) for SSH without public IPs | [iap-tcp-forwarding.md](./iap-tcp-forwarding.md) |
+| **Compute Engine VMs & SSH** | Virtual computers in GCP (`e2-micro`), internal vs. external IPs, and automated SSH keys | [compute-engine-vm-and-ssh.md](./compute-engine-vm-and-ssh.md) |
+
+---
+
+## Core Platform, IAM & Operations (All Labs)
+
+| Term | Short Summary | Guide |
+| :--- | :--- | :--- |
 | **IAM, Principals & Roles** | The security guard that decides *who* can do *what* in your cloud project | [iam-roles-and-principals.md](./iam-roles-and-principals.md) |
 | **Service Accounts & Service Agents** | Special non-human accounts that let Google Cloud services talk to each other safely | [service-accounts.md](./service-accounts.md) |
 | **Regions & Zones** | The physical locations (data centers) around the world where your cloud resources live | [regions-and-zones.md](./regions-and-zones.md) |

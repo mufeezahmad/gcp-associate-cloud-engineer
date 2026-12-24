@@ -2,56 +2,79 @@
 
 **Candidate:** Mufeez Ahmad  
 **Track:** Google Cloud Associate Cloud Engineer (ACE) — *Get Certified Program*  
+**Google Skills Progress:** 840+ Points | 2 Skill Badges Earned  
 **Last Updated:** December 24, 2026  
 
 ---
 
-## 1. Program & Course Tracker
+## 1. Program & Skill Badge Tracker
 
-| Stage / Week | Course / Skill Badge | Priority | Status | Notes |
-| :--- | :--- | :--- | :--- | :--- |
-| Week 1 | Program Kickoff, Exam Guide Review Session 1 & Google Skills Activation | Required | Completed | Activated Google Skills credits and reviewed the ACE Exam Guide |
-| Week 2 | **Set Up an App Dev Environment on Google Cloud** (Skill Badge) | Required (★) | In Progress (Final Task) | Completed Tasks 1–3 (80/100) in Challenge Lab `GSP315`; Task 4 IAM removal ready to verify |
-| Week 2 | **Essential Google Cloud Infrastructure: Foundation** | Recommended | Up Next | Core networking, VMs, IAM, and storage foundations |
-| Ongoing | Exam Guide Review Sessions (6 live trainer-led sessions) | Required | In Progress | Attending weekly trainer sessions and reviewing sample questions |
+| Stage | Course / Skill Badge | Difficulty | Status | Notes |
+| :--- | :--- | :---: | :---: | :--- |
+| Week 1 | Program Kickoff, Exam Guide Review Session 1 & Google Skills Activation | Foundational | Completed | Activated Google Skills credits and reviewed the ACE Exam Guide |
+| Lab 1 | **Set Up an App Dev Environment on Google Cloud** (`GSP315` Challenge Lab) | Introductory | Completed (Badge Earned) | Built serverless Cloud Storage → Eventarc → Cloud Run Function → Pub/Sub pipeline & IAM cleanup |
+| Lab 2 | **Build a Secure Google Cloud Network** (`GSP322` Challenge Lab) | Intermediate | Completed (Badge Earned) | Hardened `acme-vpc` firewalls, locked SSH behind IAP + private `bastion`, verified 2-hop SSH to `juice-shop` |
+| Up Next | **Essential Google Cloud Infrastructure: Foundation** / Additional ACE Skill Badges | Intermediate | Next Up | Continue expanding hands-on networking, Load Balancing, Cloud Armor, GKE, and Monitoring |
 
 ---
 
 ## 2. Completed Hands-On Labs Log
 
-### Lab 1: Set Up an App Dev Environment on Google Cloud: Challenge Lab (`GSP315`)
-- **Skill Badge:** Set Up an App Dev Environment on Google Cloud
-- **Difficulty:** Introductory Challenge Lab (no step-by-step instructions provided by lab; solved independently using Console UI and Cloud concepts)
-- **Region Used:** `us-east4` (Northern Virginia)
-- **Scenario:** Acted as a junior cloud engineer at *Jooli Inc.* setting up the initial application development infrastructure for a photo-management team (*Memories*).
+### Lab 2: Build a Secure Google Cloud Network: Challenge Lab (`GSP322`)
+- **Skill Badge Course:** Build a Secure Google Cloud Network *(Intermediate — Badge Earned)*
+- **Zone / Network:** `us-east4-c` | Custom VPC `acme-vpc` (`acme-mgmt-subnet`: `192.168.10.0/24`)
+- **Execution Method:** 100% **`gcloud` CLI in Cloud Shell**
+- **Scenario:** Acted as a security consultant tightening network security for an e-commerce web app (`juice-shop`) by replacing overly permissive firewall rules with a zero-trust IAP + private bastion architecture.
 
 #### Summary of What I Did & How I Did It
 
-| Task | Objective | How I Solved It | Verification / Status |
+| Step | Objective | How I Solved It (`gcloud` CLI) | Verification |
 | :--- | :--- | :--- | :--- |
-| **Task 1** | Create a Regional Cloud Storage bucket in `us-east4` | Used Google Cloud Console (**Cloud Storage → Buckets → Create**), named the bucket per lab spec (`<PROJECT_ID>-bucket`), selected **Region → `us-east4`**, Standard storage class, and default access controls. | Passed (`Check my progress` completed) |
-| **Task 2** | Create a Pub/Sub topic (`topic-memories-653`) | Navigated to **Pub/Sub → Topics → Create topic**, created `topic-memories-653` with Google-managed encryption. | Passed (`Check my progress` completed) |
-| **Task 3** | Build & test a 2nd-Gen Cloud Run Function (`memories-thumbnail-creator`) | Opened **Cloud Run Functions**, configured 2nd-gen runtime **Node.js 22** in `us-east4`, added an **Eventarc Cloud Storage trigger** (`object.v1.finalized`) on the bucket, enabled required APIs & service account IAM roles (Eventarc Service Agent, Eventarc Event Receiver, Service Account Token Creator, Pub/Sub Publisher), set entry point to `memories-thumbnail-creator`, deployed `index.js` + `package.json` using `sharp`, and tested by uploading `map.jpg` to verify `map_64x64_thumbnail.jpg` was generated and published to Pub/Sub. | Passed (`Check my progress` completed — 80/100) |
-| **Task 4** | Remove previous cloud engineer's IAM access | Navigated to **IAM & Admin → IAM**, located the former engineer's principal (`Viewer` role), edited the principal, deleted the `Viewer` role binding, and saved. | Pending final `Check my progress` click (for 100/100) |
+| **1** | Audit VPC firewalls, subnets, and VMs | Ran `gcloud compute firewall-rules list`, `subnets list --filter="name=acme-mgmt-subnet"`, and `instances list` to discover `acme-vpc`, `192.168.10.0/24`, `bastion` (`TERMINATED`, no public IP), `juice-shop` (`192.168.11.2`), and the insecure `open-access` rule. | Confirmed exact CIDR, zone (`us-east4-c`), and overly permissive rule |
+| **2** | Remove overly permissive firewall rule | Deleted `open-access` (`INGRESS`, `ALLOW: tcp`) using `gcloud compute firewall-rules delete open-access --quiet`, preserving baseline egress rules. | Confirmed `open-access` removed |
+| **3** | Start the private `bastion` host | Started `bastion` via `gcloud compute instances start bastion --zone=us-east4-c` (confirmed internal IP `192.168.10.2`, no external IP). | `bastion` transitioned to `RUNNING` |
+| **4** | Allow SSH (`tcp/22`) to `bastion` via IAP only | Created `grant-ssh-iap-ingress-ql-178` (`--source-ranges=35.235.240.0/20`, `--rules=tcp:22`, `--target-tags=grant-ssh-iap-ingress-ql-178`) and tagged `bastion`. | Verified rule & VM tag |
+| **5** | Allow public HTTP (`tcp/80`) to `juice-shop` | Created `grant-http-ingress-ql-178` (`--source-ranges=0.0.0.0/0`, `--rules=tcp:80`, `--target-tags=grant-http-ingress-ql-178`) and tagged `juice-shop`. | Verified rule & VM tag |
+| **6** | Allow internal SSH (`tcp/22`) from `acme-mgmt-subnet` to `juice-shop` | Created `grant-ssh-internal-ingress-ql-178` (`--source-ranges=192.168.10.0/24`, `--rules=tcp:22`, `--target-tags=grant-ssh-internal-ingress-ql-178`) and tagged `juice-shop`. | Verified rule & VM tag |
+| **7** | Verify two-hop SSH via IAP → `bastion` → `juice-shop` | Ran `gcloud compute ssh bastion --zone=us-east4-c --tunnel-through-iap`, then from `bastion` ran `gcloud compute ssh juice-shop --zone=us-east4-c --internal-ip`. | Successfully landed on `bastion`, then `juice-shop` |
 
-👉 **[Full Lab Documentation & Code](./labs/gsp315-app-dev-environment-challenge/README.md)**
+👉 **[Full GSP322 Walkthrough & Hardening Script](./labs/gsp322-build-secure-gcp-network-challenge/README.md)**
 
 ---
 
-## 3. Key Technical Takeaways So Far
+### Lab 1: Set Up an App Dev Environment on Google Cloud: Challenge Lab (`GSP315`)
+- **Skill Badge Course:** Set Up an App Dev Environment on Google Cloud *(Introductory — Badge Earned)*
+- **Region Used:** `us-east4` (Northern Virginia)
+- **Execution Method:** Google Cloud Console UI (with `gcloud` CLI equivalents documented)
+- **Scenario:** Acted as a junior cloud engineer at *Jooli Inc.* setting up the initial serverless photo-processing environment (*Memories*).
 
-1. **Event-Driven Serverless Architecture:** Learned how Cloud Storage, Eventarc, Cloud Run Functions (2nd Gen), and Pub/Sub connect together without managing any servers or VMs.
-2. **Preventing Infinite Loops in Storage Triggers:** Understood why the function checks `fileName.search("64x64_thumbnail") === -1` before processing—because writing the thumbnail back to the *same* bucket triggers the function a second time!
-3. **IAM & Service Agent Permissions:** Learned that 2nd-gen Cloud Run Functions rely on Eventarc and specific service agents (like Eventarc Service Agent and Pub/Sub Publisher) and that IAM changes can take 1–2 minutes to propagate.
-4. **Principle of Least Privilege:** Practiced revoking stale user access (`roles/viewer`) during team offboarding to keep cloud projects secure.
-5. **Regional Consistency & Cost Awareness:** Followed organizational standards by co-locating the bucket and function in `us-east4` to reduce latency and cross-region transfer costs.
+#### Summary of What I Did & How I Did It
+
+| Task | Objective | How I Solved It | Status |
+| :--- | :--- | :--- | :--- |
+| **Task 1** | Create a Regional Cloud Storage bucket in `us-east4` | Created `<PROJECT_ID>-bucket` in **Region `us-east4`** with Standard storage class via **Cloud Storage → Buckets**. | Completed |
+| **Task 2** | Create a Pub/Sub topic (`topic-memories-653`) | Created `topic-memories-653` via **Pub/Sub → Topics**. | Completed |
+| **Task 3** | Build & test a 2nd-Gen Cloud Run Function (`memories-thumbnail-creator`) | Deployed Node.js 22 function in `us-east4` with Eventarc Cloud Storage trigger (`object.v1.finalized`), enabled APIs & service agent IAM roles, uploaded `map.jpg`, and verified `map_64x64_thumbnail.jpg` + Pub/Sub publish. | Completed |
+| **Task 4** | Remove previous cloud engineer's IAM access | Audited **IAM & Admin → IAM** and removed the former engineer's `Viewer` role binding. | Completed (Skill Badge Earned) |
+
+👉 **[Full GSP315 Walkthrough & Source Code](./labs/gsp315-app-dev-environment-challenge/README.md)**
+
+---
+
+## 3. Key Technical Takeaways
+
+1. **Zero-Trust SSH with IAP (`35.235.240.0/20`) + Private Bastion:** Learned how to eliminate public SSH exposure completely by removing external IPs from bastion hosts and gating `tcp/22` behind Google IAP's proxy range and IAM authentication.
+2. **Precision Matters in VPC Firewalls & Network Tags:** Experienced firsthand why target tags must match VM tags verbatim, why discovery (`subnets list`, `firewall-rules list`) always precedes rule creation, and how GCP firewall priority works (lower number = higher priority).
+3. **End-to-End `gcloud` CLI Proficiency:** Progressed from Console UI in Lab 1 to executing an entire intermediate networking challenge lab (`GSP322`) directly through Cloud Shell `gcloud` commands.
+4. **Event-Driven Serverless Architecture & Loop Prevention:** Mastered connecting Cloud Storage, Eventarc, 2nd-gen Cloud Run Functions, and Pub/Sub while preventing recursive bucket trigger loops.
+5. **IAM Hygiene & Service Agent Propagation:** Practiced least-privilege user offboarding (`roles/viewer` removal) and service agent role configuration.
 
 ---
 
 ## 4. Next Planned Milestones
 
-- [ ] Verify Task 4 in `GSP315` (reach 100/100) and earn the **Set Up an App Dev Environment on Google Cloud** Skill Badge.
-- [ ] Add completion screenshots and skill badge proof to `labs/gsp315-app-dev-environment-challenge/screenshots/`.
-- [ ] Complete **Essential Google Cloud Infrastructure: Foundation** labs and document them under `labs/`.
-- [ ] Expand the `glossary/` with VPC networking, Compute Engine, Cloud Monitoring, and Kubernetes Engine (GKE) terms as new labs are completed.
-- [ ] Practice `gcloud` CLI equivalents alongside Console UI steps for exam readiness.
+- [x] Add `GSP322` completion screenshots & Skill Badge proof to `labs/gsp322-build-secure-gcp-network-challenge/screenshots/`.
+- [ ] Drop `GSP315` completion screenshots & badge proof into `labs/gsp315-app-dev-environment-challenge/screenshots/`.
+- [ ] Complete remaining labs in **Build a Secure Google Cloud Network** (Application Load Balancer + Cloud Armor, Internal Load Balancing) if desired for deeper practice.
+- [ ] Complete **Essential Google Cloud Infrastructure: Foundation** and document upcoming Compute, GKE, and Cloud Monitoring labs.
+- [ ] Continue expanding `glossary/` with Load Balancing, Cloud Armor, Cloud NAT, Kubernetes (GKE), and Cloud Monitoring terms.
