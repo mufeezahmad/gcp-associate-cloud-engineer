@@ -1,15 +1,15 @@
 # Google Cloud Associate Cloud Engineer (ACE) — Hands-On Lab Portfolio
 
 ![Google Cloud](https://img.shields.io/badge/Google_Cloud-Associate_Cloud_Engineer-4285F4?style=for-the-badge&logo=google-cloud&logoColor=white)
-![Challenge Labs](https://img.shields.io/badge/Challenge_Labs_Completed-4-34A853?style=for-the-badge)
-![Glossary Terms](https://img.shields.io/badge/Plain--English_Glossary-23_Terms-FBBC05?style=for-the-badge)
+![Challenge Labs](https://img.shields.io/badge/Challenge_Labs_Completed-5-34A853?style=for-the-badge)
+![Glossary Terms](https://img.shields.io/badge/Plain--English_Glossary-27_Terms-FBBC05?style=for-the-badge)
 ![Program](https://img.shields.io/badge/Program-Get_Certified_Program-EA4335?style=for-the-badge)
 
 A structured, hands-on portfolio documenting my journey toward the **Google Cloud Associate Cloud Engineer (ACE)** certification through Google's **Get Certified Program**.
 
 This repository contains:
-- **4 Completed Challenge Lab solutions** with Mermaid architecture diagrams, Cloud Console & `gcloud` CLI workflows, deployed source code, Bash automation scripts, and **36 verified proof screenshots**.
-- **Plain-English Cloud Glossary** with **23 dedicated Markdown guides** explaining every GCP concept encountered across Private GKE, IAM Security, Load Balancing, VPC Networking, Compute, Storage, and Serverless labs.
+- **5 Completed Challenge Lab solutions** with Mermaid architecture diagrams, Cloud Console & `gcloud` CLI workflows, deployed source code, Bash automation scripts, and verified proof screenshots.
+- **Plain-English Cloud Glossary** with **27 dedicated Markdown guides** explaining every GCP concept encountered across Multi-VPC Networking, Cloud SQL, Private & Standard GKE, Cloud Monitoring, IAM Security, Load Balancing, Compute, Storage, and Serverless labs.
 - **Living Progress Report** tracking completed courses, skill badges, Google Skills points, and real troubleshooting takeaways.
 - **CV & Resume Highlights** summarizing practical cloud engineering skills demonstrated in live Google Cloud environments.
 
@@ -22,8 +22,12 @@ This repository contains:
 ├── README.md                                        # Portfolio overview & navigation
 ├── PROGRESS.md                                      # Certification journey & lab progress tracker
 ├── CV_HIGHLIGHTS.md                                 # Resume-ready bullet points & skill summary
-├── glossary/                                        # 23 Plain-English GCP concept guides
+├── glossary/                                        # 27 Plain-English GCP concept guides
 │   ├── README.md                                    # Master categorized glossary index
+│   ├── multi-nic-vm-and-multi-vpc.md
+│   ├── cloud-sql-and-auth-proxy.md
+│   ├── kubernetes-secrets-and-pvc.md
+│   ├── cloud-monitoring-uptime-checks.md
 │   ├── iam-custom-roles-and-conditions.md
 │   ├── gke-private-cluster.md
 │   ├── master-authorized-networks.md
@@ -52,14 +56,33 @@ This repository contains:
     ├── gsp315-app-dev-environment-challenge/        # Lab 1: Event-Driven Thumbnail Pipeline
     ├── gsp322-build-secure-gcp-network-challenge/   # Lab 2: Zero-Trust VPC & IAP Bastion Network (5 screenshots)
     ├── gsp313-implement-load-balancing-challenge/   # Lab 3: Network (L4) & Global HTTP (L7) Load Balancers (18 screenshots)
-    └── gsp342-cloud-security-fundamentals-challenge/# Lab 4: Custom IAM & Private GKE Cluster Security (13 screenshots)
+    ├── gsp342-cloud-security-fundamentals-challenge/# Lab 4: Custom IAM & Private GKE Cluster Security (13 screenshots)
+    └── gsp321-develop-google-cloud-network-challenge/ # Lab 5: Multi-VPC, Cloud SQL, GKE WordPress & Monitoring
 ```
 
 ---
 
 ## Featured Hands-On Projects
 
-### 1. Least-Privilege IAM & Private GKE Cluster Security (`GSP342` — Intermediate Skill Badge Earned)
+### 1. Multi-VPC Network, Cloud SQL, GKE WordPress & Cloud Monitoring (`GSP321` — Intermediate Skill Badge Earned)
+Architected an end-to-end **Multi-VPC + Cloud SQL + GKE** WordPress development environment for **Develop Your Google Cloud Network: Challenge Lab**:
+
+```mermaid
+flowchart LR
+    LB["GKE LoadBalancer<br/>34.121.149.111:80"] --> GKE["GKE Cluster: griffin-dev<br/>(griffin-dev-vpc / griffin-dev-wp)<br/>WordPress + Cloud SQL Proxy"]
+    Monitor["Cloud Monitoring<br/>griffin-wordpress-uptime (200 OK)"] -. "HTTP GET /" .-> LB
+    GKE -- "Cloud SQL Auth Proxy" --> SQL["Cloud SQL MySQL 8.0<br/>griffin-dev-db (wordpress)"]
+    Bastion["Dual-NIC Bastion<br/>griffin-bastion"] --- DevProd["griffin-dev-mgmt ↔ griffin-prod-mgmt"]
+```
+
+- Built isolated custom VPCs (`griffin-dev-vpc` & `griffin-prod-vpc`) with four `/20` subnets and bridged both management subnets using a dual-NIC `griffin-bastion` VM.
+- Provisioned Cloud SQL MySQL 8.0 (`griffin-dev-db`), deployed WordPress on 2-node GKE (`griffin-dev`) with Kubernetes Secrets, PVC, and Cloud SQL Auth Proxy sidecar, verified live browser access + `200 OK` Uptime Check, and delegated `roles/monitoring.editor`.
+
+👉 **[Read full GSP321 walkthrough, Bash script & screenshots](./labs/gsp321-develop-google-cloud-network-challenge/README.md)**
+
+---
+
+### 2. Least-Privilege IAM & Private GKE Cluster Security (`GSP342` — Intermediate Skill Badge Earned)
 Deployed and hardened a **Private GKE Standard Cluster** (`orca-cluster-352`) in a custom VPC (`orca-build-vpc`) via **`gcloud` CLI & `kubectl`** for **Implement Cloud Security Fundamentals on Google Cloud: Challenge Lab**:
 
 ```mermaid
@@ -76,7 +99,7 @@ flowchart LR
 
 ---
 
-### 2. Network (L4) & Global HTTP (L7) Load Balancing on Compute Engine (`GSP313`)
+### 3. Network (L4) & Global HTTP (L7) Load Balancing on Compute Engine (`GSP313`)
 Built both a **Regional Passthrough Network Load Balancer** and a **Global External HTTP Application Load Balancer** with Managed Instance Groups for **Implement Load Balancing on Compute Engine: Challenge Lab**:
 
 ```mermaid
@@ -95,7 +118,7 @@ flowchart LR
 
 ---
 
-### 3. Zero-Trust VPC Network Hardening & IAP Bastion Architecture (`GSP322` — Intermediate Skill Badge Earned)
+### 4. Zero-Trust VPC Network Hardening & IAP Bastion Architecture (`GSP322` — Intermediate Skill Badge Earned)
 Hardened an insecure Google Cloud VPC (`acme-vpc`) completely via **`gcloud` CLI in Cloud Shell** for **Build a Secure Google Cloud Network: Challenge Lab**:
 
 ```mermaid
@@ -113,7 +136,7 @@ flowchart LR
 
 ---
 
-### 4. Event-Driven Serverless Image Thumbnail Pipeline (`GSP315` — Skill Badge Earned)
+### 5. Event-Driven Serverless Image Thumbnail Pipeline (`GSP315` — Skill Badge Earned)
 Built a serverless photo-processing pipeline for **Set Up an App Dev Environment on Google Cloud: Challenge Lab**:
 
 ```mermaid
@@ -135,7 +158,7 @@ flowchart LR
 | Resource | Description |
 | :--- | :--- |
 | **[Progress Report](./PROGRESS.md)** | Track completed labs, skill badges, weekly milestones, and how each task was completed |
-| **[Plain-English GCP Glossary](./glossary/README.md)** | Easy-to-understand `.md` reference for all 23 Google Cloud concepts learned so far |
+| **[Plain-English GCP Glossary](./glossary/README.md)** | Easy-to-understand `.md` reference for all 27 Google Cloud concepts learned so far |
 | **[Hands-On Labs](./labs/README.md)** | Detailed lab scenarios, step-by-step solutions (UI + CLI), code, scripts, and screenshots |
 | **[CV Highlights](./CV_HIGHLIGHTS.md)** | Ready-to-use resume bullets and technical skills mapped to real lab work |
 
@@ -143,6 +166,7 @@ flowchart LR
 
 ## Core Google Cloud Skills Practiced
 
+- **Multi-VPC Networking, Databases & Observability:** Multi-VPC Environment Isolation (`griffin-dev-vpc` / `griffin-prod-vpc`), Dual-NIC Bastion Hosts, Cloud SQL (MySQL 8.0) & Cloud SQL Auth Proxy Sidecar, Kubernetes Secrets & PersistentVolumeClaims (PVCs), Cloud Monitoring Uptime Checks & `roles/monitoring.editor` Delegation
 - **Cloud Security, IAM & Private GKE:** Custom IAM Roles (`projects/<ID>/roles/...`), IAM Policy Conditions (`--condition=None`), Dedicated Least-Privilege Node Service Accounts, Private GKE Standard Clusters (`--enable-private-nodes`, `--enable-private-endpoint`, `--enable-ip-alias`), Master Authorized Networks (`/32`), `kubectl` & `gke-gcloud-auth-plugin` (`--internal-ip`), Kubernetes Deployments & LoadBalancer Services
 - **Load Balancing & Scaling:** Regional Passthrough Network Load Balancer (L4 Target Pools), Global External HTTP Application Load Balancer (L7 Backend Services, URL Maps, Target HTTP Proxies, Forwarding Rules), Static External IPs (Regional & Global), Instance Templates, Managed Instance Groups (MIGs), Health Checks & Probe Firewalls (`130.211.0.0/22`, `35.191.0.0/16`)
 - **Networking & Security:** Custom VPCs (`acme-vpc`), Subnets & CIDR (`192.168.10.0/24`), Ingress/Egress VPC Firewall Rules & Priority, VM Network Tags, Identity-Aware Proxy (IAP) TCP Forwarding (`35.235.240.0/20`), Private Bastion Host Architecture

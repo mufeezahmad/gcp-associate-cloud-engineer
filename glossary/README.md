@@ -1,12 +1,23 @@
 # Google Cloud Plain-English Glossary
 
-A beginner-friendly, easy-to-read dictionary of every Google Cloud term I have learned and practiced during the **Associate Cloud Engineer (ACE)** certification journey (**23 terms** and growing!).
+A beginner-friendly, easy-to-read dictionary of every Google Cloud term I have learned and practiced during the **Associate Cloud Engineer (ACE)** certification journey (**27 terms** and growing!).
 
 Each term has its own dedicated page with:
 - **Simple Explanation** (plain English + real-world analogy)
 - **Purpose** (why it exists)
 - **What It Actually Does**
 - **How I Used It in My Labs**
+
+---
+
+## Multi-VPC Networking, Cloud SQL, GKE & Monitoring (`GSP321`)
+
+| Term | Short Summary | Guide |
+| :--- | :--- | :--- |
+| **Multi-VPC & Multi-NIC VMs** | Isolating Dev vs. Prod VPCs and bridging management subnets with a dual-NIC bastion host | [multi-nic-vm-and-multi-vpc.md](./multi-nic-vm-and-multi-vpc.md) |
+| **Cloud SQL & Cloud SQL Auth Proxy** | Managed MySQL/PostgreSQL databases and encrypted IAM-authenticated sidecar proxy connections | [cloud-sql-and-auth-proxy.md](./cloud-sql-and-auth-proxy.md) |
+| **Kubernetes Secrets & PVCs** | Storing sensitive credentials securely and persisting container files across Pod restarts | [kubernetes-secrets-and-pvc.md](./kubernetes-secrets-and-pvc.md) |
+| **Cloud Monitoring Uptime Checks** | Global automated `200 OK` availability probes and `roles/monitoring.editor` delegation | [cloud-monitoring-uptime-checks.md](./cloud-monitoring-uptime-checks.md) |
 
 ---
 

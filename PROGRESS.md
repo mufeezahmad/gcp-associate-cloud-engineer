@@ -2,7 +2,7 @@
 
 **Candidate:** Mufeez Ahmad  
 **Track:** Google Cloud Associate Cloud Engineer (ACE) — *Get Certified Program*  
-**Google Skills Progress:** 909+ Points | 4 Challenge Labs Completed (3 Skill Badges Earned)  
+**Google Skills Progress:** 1054+ Points | 5 Challenge Labs Completed (4 Skill Badges Earned)  
 **Last Updated:** December 29, 2026  
 
 ---
@@ -15,11 +15,32 @@
 | Week 2 | **Set Up an App Dev Environment on Google Cloud** (`GSP315` Challenge Lab — ★ Required) | Introductory | Completed (Badge Earned) | Built serverless Cloud Storage → Eventarc → Cloud Run Function → Pub/Sub pipeline & IAM cleanup |
 | Networking | **Build a Secure Google Cloud Network** (`GSP322` Challenge Lab) | Intermediate | Completed (Badge Earned + 5 Screenshots) | Hardened `acme-vpc` firewalls, locked SSH behind IAP + private `bastion`, verified 2-hop SSH to `juice-shop` |
 | Cloud Security | **Implement Cloud Security Fundamentals on Google Cloud** (`GSP342` Challenge Lab) | Intermediate | Completed (Badge Earned + 13 Screenshots) | Bound custom IAM role + observability roles to node SA, deployed private GKE cluster `orca-cluster-352` with `/32` master authorized network, deployed `hello-server` via `orca-jumphost` |
-| Up Next | **Google Cloud Fundamentals: Core Infrastructure** & **Essential Google Cloud Infrastructure: Foundation** | Foundational / Intermediate | Next Up | Continue ACE curriculum (Cloud Monitoring, Cloud SQL, Terraform/IaC) |
+| Full-Stack GCP | **Develop Your Google Cloud Network** (`GSP321` Challenge Lab) | Intermediate | Completed (Badge Earned) | Built Dev & Prod VPCs, dual-NIC `griffin-bastion`, Cloud SQL MySQL `griffin-dev-db`, 2-node GKE WordPress + Auth Proxy, `200 OK` Uptime Check, and `roles/monitoring.editor` IAM delegation |
+| Up Next | **Google Cloud Fundamentals: Core Infrastructure** & **Essential Google Cloud Infrastructure: Foundation** | Foundational / Intermediate | Next Up | Continue ACE curriculum (Terraform/IaC, BigQuery, Cloud Spanner, Pub/Sub) |
 
 ---
 
 ## 2. Completed Hands-On Labs Log
+
+### Lab 5: Develop Your Google Cloud Network: Challenge Lab (`GSP321`)
+- **Skill Badge Course:** Develop Your Google Cloud Network *(Intermediate — Badge Earned)*
+- **Region / Zone:** `us-central1` / `us-central1-f` | Networks: Custom VPCs `griffin-dev-vpc` & `griffin-prod-vpc`
+- **Execution Method:** **`gcloud` CLI & `kubectl` in Cloud Shell** + **Cloud Monitoring & IAM Console Verification**
+- **Scenario:** Built a complete multi-VPC WordPress development stack for the Griffin team with isolated dev/prod networks, a dual-NIC bastion VM, Cloud SQL MySQL 8.0, a 2-node GKE cluster with Cloud SQL Auth Proxy sidecar, an HTTP Uptime Check, and IAM delegation.
+
+#### Summary of What I Did & How I Did It
+
+| Task | Objective | How I Solved It | Verification |
+| :--- | :--- | :--- | :--- |
+| **Tasks 1–2** | Create `griffin-dev-vpc` & `griffin-prod-vpc` with custom subnets | Created both custom-mode VPCs with non-overlapping `/20` subnets (`192.168.16.0/20`, `192.168.32.0/20`, `192.168.48.0/20`, `192.168.64.0/20`) and IAP SSH firewall rules (`35.235.240.0/20`). | Subnets verified in VPC Network Console |
+| **Task 3** | Deploy dual-NIC bastion host (`griffin-bastion`) | Provisioned `e2-medium` VM in `us-central1-f` with two `--network-interface` attachments bridging `griffin-dev-mgmt` and `griffin-prod-mgmt`. | Multi-NIC bastion running and reachable via SSH |
+| **Task 4** | Create Cloud SQL MySQL (`griffin-dev-db`) & WordPress DB | Created MySQL 8.0 instance in `us-central1`; bypassed interactive `gcloud sql connect` drop (`ERROR 2013`) using background `cloud-sql-proxy` + non-interactive `mysql` to create `wordpress` DB and `wp_user` privileges. | `griffin-dev-db` `RUNNABLE` with `wordpress` DB initialized |
+| **Tasks 5–7** | Deploy 2-node GKE (`griffin-dev`) & WordPress stack | Created 2-node `e2-standard-4` GKE cluster in `griffin-dev-wp`, configured `wp-env.yaml` (Secrets + PVC) and `cloudsql-instance-credentials` (`key.json`), injected `DB_CONN_NAME` into `wp-deployment.yaml`, and exposed `wp-service.yaml`. | LoadBalancer IP `34.121.149.111` rendered live WordPress installer |
+| **Tasks 8–9** | Enable Uptime Check & delegate Monitoring Editor IAM | Created HTTP Uptime Check `griffin-wordpress-uptime` targeting `http://34.121.149.111/` and bound `roles/monitoring.editor` (`--condition=None`) to `student-01-35a270ca74fe@qwiklabs.net`. | Uptime check passed (`200 OK` in `1,765 ms`) & IAM role verified |
+
+👉 **[Full GSP321 Walkthrough, Script & Screenshots](./labs/gsp321-develop-google-cloud-network-challenge/README.md)**
+
+---
 
 ### Lab 4: Implement Cloud Security Fundamentals on Google Cloud: Challenge Lab (`GSP342`)
 - **Skill Badge Course:** Implement Cloud Security Fundamentals on Google Cloud *(Intermediate — Badge Earned)*
@@ -81,7 +102,8 @@
 
 ## 3. Key Technical Takeaways
 
-1. **Private GKE Cluster Hardening & Least-Privilege IAM:** Practiced combining private nodes, private-only control plane endpoints (`172.16.0.0/28`), `/32` Master Authorized Networks, dedicated node service accounts (`orca-private-cluster-262-sa`), custom IAM roles (`projects/<ID>/roles/...`), and `--condition=None` policy bindings.
+1. **Multi-VPC Isolation, Multi-NIC Bastions & Cloud SQL Auth Proxy:** Practiced separating dev/prod VPCs, bridging management subnets via a dual-NIC VM, connecting reliably to Cloud SQL MySQL via background `cloud-sql-proxy` (solving `ERROR 2013` interactive handshake drops), and wiring Kubernetes Secrets, PVCs, and Uptime Checks.
+2. **Private GKE Cluster Hardening & Least-Privilege IAM:** Practiced combining private nodes, private-only control plane endpoints (`172.16.0.0/28`), `/32` Master Authorized Networks, dedicated node service accounts (`orca-private-cluster-262-sa`), custom IAM roles (`projects/<ID>/roles/...`), and `--condition=None` policy bindings.
 2. **Separation of Duties Between Cluster Admin & Developer Identities:** Experienced firsthand why `orca-sa-jumphost` (`roles/container.developer`) can deploy workloads via `kubectl --internal-ip` while cluster lifecycle commands (`create`/`delete`) remain restricted to `roles/container.clusterAdmin`.
 3. **L4 Passthrough vs. L7 Global HTTP Load Balancing:** Practiced the architectural difference between Regional Target Pool Network LBs (`www-pool`) and Global HTTP Application LBs (`web-map-http` + URL maps + target proxies + MIGs).
 4. **Google Cloud Health Check Probe Ranges (`130.211.0.0/22`, `35.191.0.0/16`):** Learned why `fw-allow-health-check` with matching VM network tags (`allow-health-check`) is essential so GCP probes can verify backend health.
@@ -96,5 +118,6 @@
 - [x] Add `GSP322` completion screenshots & Skill Badge proof (`5 screenshots`).
 - [x] Add `GSP313` completion screenshots & live browser proof (`18 screenshots`).
 - [x] Add `GSP342` Private GKE & Cloud Security completion screenshots & Intermediate Skill Badge proof (`13 screenshots`).
+- [x] Add `GSP321` Multi-VPC, Cloud SQL, GKE WordPress & Monitoring walkthrough & Intermediate Skill Badge proof.
 - [ ] Drop `GSP315` completion screenshots & badge proof into `labs/gsp315-app-dev-environment-challenge/screenshots/`.
-- [ ] Complete next ACE track courses (**Essential Google Cloud Infrastructure: Foundation**, Cloud Monitoring, Cloud SQL, Terraform/IaC) and add new lab folders & glossary terms.
+- [ ] Complete next ACE track courses (**Essential Google Cloud Infrastructure: Foundation**, Terraform/IaC, BigQuery) and add new lab folders & glossary terms.
