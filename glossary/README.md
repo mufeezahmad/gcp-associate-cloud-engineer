@@ -1,12 +1,23 @@
 # Google Cloud Plain-English Glossary
 
-A beginner-friendly, easy-to-read dictionary of every Google Cloud term I have learned and practiced during the **Associate Cloud Engineer (ACE)** certification journey (**19 terms** and growing!).
+A beginner-friendly, easy-to-read dictionary of every Google Cloud term I have learned and practiced during the **Associate Cloud Engineer (ACE)** certification journey (**23 terms** and growing!).
 
 Each term has its own dedicated page with:
 - **Simple Explanation** (plain English + real-world analogy)
 - **Purpose** (why it exists)
 - **What It Actually Does**
 - **How I Used It in My Labs**
+
+---
+
+## Cloud Security, Custom IAM & Private GKE (`GSP342`)
+
+| Term | Short Summary | Guide |
+| :--- | :--- | :--- |
+| **IAM Custom Roles & Conditions** | Custom-cut least-privilege permissions (`projects/<ID>/roles/...`) and conditional IAM policies | [iam-custom-roles-and-conditions.md](./iam-custom-roles-and-conditions.md) |
+| **GKE Private Cluster** | Isolated Kubernetes nodes and private-only control plane (`--enable-private-nodes`, `--enable-private-endpoint`) | [gke-private-cluster.md](./gke-private-cluster.md) |
+| **Master Authorized Networks** | Strict CIDR allowlist (e.g., `/32` jumphost IP) controlling who can reach the GKE API server | [master-authorized-networks.md](./master-authorized-networks.md) |
+| **`kubectl` & `gke-gcloud-auth-plugin`** | Kubernetes CLI, `--internal-ip` kubeconfig setup, and GCP token auth plugin | [kubectl-and-gke-auth-plugin.md](./kubectl-and-gke-auth-plugin.md) |
 
 ---
 

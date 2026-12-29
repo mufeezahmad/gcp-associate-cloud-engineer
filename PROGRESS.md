@@ -2,8 +2,8 @@
 
 **Candidate:** Mufeez Ahmad  
 **Track:** Google Cloud Associate Cloud Engineer (ACE) — *Get Certified Program*  
-**Google Skills Progress:** 891+ Points | 3 Challenge Labs Completed  
-**Last Updated:** December 24, 2026  
+**Google Skills Progress:** 909+ Points | 4 Challenge Labs Completed (3 Skill Badges Earned)  
+**Last Updated:** December 29, 2026  
 
 ---
 
@@ -14,11 +14,32 @@
 | Week 1 | **Implement Load Balancing on Compute Engine** (`GSP313` Challenge Lab — ★ Required) | Introductory | Completed (18 Screenshots) | Built Regional L4 Network LB (`www-pool`) + Global L7 HTTP Application LB (`web-map-http`) with MIG |
 | Week 2 | **Set Up an App Dev Environment on Google Cloud** (`GSP315` Challenge Lab — ★ Required) | Introductory | Completed (Badge Earned) | Built serverless Cloud Storage → Eventarc → Cloud Run Function → Pub/Sub pipeline & IAM cleanup |
 | Networking | **Build a Secure Google Cloud Network** (`GSP322` Challenge Lab) | Intermediate | Completed (Badge Earned + 5 Screenshots) | Hardened `acme-vpc` firewalls, locked SSH behind IAP + private `bastion`, verified 2-hop SSH to `juice-shop` |
-| Up Next | **Google Cloud Fundamentals: Core Infrastructure** & **Essential Google Cloud Infrastructure: Foundation** | Foundational / Intermediate | Next Up | Continue ACE curriculum (GKE, Cloud Monitoring, Cloud SQL, Terraform/IaC) |
+| Cloud Security | **Implement Cloud Security Fundamentals on Google Cloud** (`GSP342` Challenge Lab) | Intermediate | Completed (Badge Earned + 13 Screenshots) | Bound custom IAM role + observability roles to node SA, deployed private GKE cluster `orca-cluster-352` with `/32` master authorized network, deployed `hello-server` via `orca-jumphost` |
+| Up Next | **Google Cloud Fundamentals: Core Infrastructure** & **Essential Google Cloud Infrastructure: Foundation** | Foundational / Intermediate | Next Up | Continue ACE curriculum (Cloud Monitoring, Cloud SQL, Terraform/IaC) |
 
 ---
 
 ## 2. Completed Hands-On Labs Log
+
+### Lab 4: Implement Cloud Security Fundamentals on Google Cloud: Challenge Lab (`GSP342`)
+- **Skill Badge Course:** Implement Cloud Security Fundamentals on Google Cloud *(Intermediate — Badge Earned)*
+- **Region / Zone:** `us-central1` / `us-central1-f` | Network: Custom VPC `orca-build-vpc` (`orca-build-subnet` & `orca-mgmt-subnet`)
+- **Execution Method:** **`gcloud` CLI in Cloud Shell** + **`kubectl` via SSH on `orca-jumphost`** + **Cloud Console Verification**
+- **Scenario:** Secured a new GKE Standard private cluster for the Orca development team with a dedicated least-privilege service account, custom Cloud Storage IAM role, private-only control plane endpoint, `/32` Master Authorized Network, and internal workload deployment via jumphost.
+
+#### Summary of What I Did & How I Did It
+
+| Task | Objective | How I Solved It | Verification |
+| :--- | :--- | :--- | :--- |
+| **Task 1** | Review pre-created custom IAM role (`orca_storage_editor_157`) | Inspected the custom role via `gcloud iam roles describe` and IAM Console, verifying its 5 Cloud Storage bucket/object permissions and full resource path `projects/<PROJECT_ID>/roles/orca_storage_editor_157`. | Confirmed all 5 required `storage.*` permissions (`GA` stage) |
+| **Task 2** | Verify dedicated cluster service account | Verified `orca-private-cluster-262-sa@<PROJECT_ID>.iam.gserviceaccount.com` via `gcloud iam service-accounts describe` and IAM Service Accounts Console. | Service account confirmed `Enabled` |
+| **Task 3** | Bind 3 built-in roles + custom role to cluster SA | Ran `gcloud projects add-iam-policy-binding ... --condition=None` in a loop for `roles/monitoring.viewer`, `roles/monitoring.metricWriter`, `roles/logging.logWriter`, and `projects/<PROJECT_ID>/roles/orca_storage_editor_157`. | All 4 roles visible under IAM for `orca-private-cluster-262-sa` |
+| **Task 4** | Deploy zonal GKE Standard private cluster (`orca-cluster-352`) | Provisioned 1-node (`pd-standard`, 50 GB) private cluster in `orca-build-vpc`/`orca-build-subnet` with `--enable-ip-alias`, `--enable-private-nodes`, `--enable-private-endpoint`, `--master-ipv4-cidr=172.16.0.0/28`, and `--master-authorized-networks=192.168.10.2/32` (after cleanly deleting an initial `orca-cluster-262` naming mismatch from Cloud Shell). | `orca-cluster-352` `Running` with private endpoint `172.16.0.2` |
+| **Task 5** | Deploy `hello-server` from `orca-jumphost` | SSH'd into `orca-jumphost` (using pre-configured `orca-sa-jumphost`), verified `kubectl` + `google-cloud-cli-gke-gcloud-auth-plugin`, ran `get-credentials --internal-ip`, deployed `hello-server`, and exposed `LoadBalancer` on `:8080`. | `hello-server` Deployment `OK` (`1/1` Pods) + Intermediate Skill Badge earned |
+
+👉 **[Full GSP342 Walkthrough, Script & 13 Screenshots](./labs/gsp342-cloud-security-fundamentals-challenge/README.md)**
+
+---
 
 ### Lab 3: Implement Load Balancing on Compute Engine: Challenge Lab (`GSP313`)
 - **Skill Badge Course:** Implementing Cloud Load Balancing for Compute Engine *(Week 1 ★ Required)*
@@ -60,11 +81,13 @@
 
 ## 3. Key Technical Takeaways
 
-1. **L4 Passthrough vs. L7 Global HTTP Load Balancing:** Practiced the architectural difference between Regional Target Pool Network LBs (`www-pool`) and Global HTTP Application LBs (`web-map-http` + URL maps + target proxies + MIGs).
-2. **Google Cloud Health Check Probe Ranges (`130.211.0.0/22`, `35.191.0.0/16`):** Learned why `fw-allow-health-check` with matching VM network tags (`allow-health-check`) is essential so GCP probes can verify backend health.
-3. **Clean Startup Script Deployment in Cloud Shell:** Learned to disable Bash `!` history expansion (`set +H`) and pass scripts via `--metadata-from-file=startup-script=...` rather than inline double-quoted strings.
-4. **Zero-Trust SSH with IAP (`35.235.240.0/20`) + Private Bastion:** Eliminated public SSH exposure while maintaining verified two-hop admin access.
-5. **Event-Driven Serverless Architecture & IAM Hygiene:** Built loop-safe Storage → Eventarc → Cloud Run Function → Pub/Sub pipelines and enforced least-privilege IAM offboarding.
+1. **Private GKE Cluster Hardening & Least-Privilege IAM:** Practiced combining private nodes, private-only control plane endpoints (`172.16.0.0/28`), `/32` Master Authorized Networks, dedicated node service accounts (`orca-private-cluster-262-sa`), custom IAM roles (`projects/<ID>/roles/...`), and `--condition=None` policy bindings.
+2. **Separation of Duties Between Cluster Admin & Developer Identities:** Experienced firsthand why `orca-sa-jumphost` (`roles/container.developer`) can deploy workloads via `kubectl --internal-ip` while cluster lifecycle commands (`create`/`delete`) remain restricted to `roles/container.clusterAdmin`.
+3. **L4 Passthrough vs. L7 Global HTTP Load Balancing:** Practiced the architectural difference between Regional Target Pool Network LBs (`www-pool`) and Global HTTP Application LBs (`web-map-http` + URL maps + target proxies + MIGs).
+4. **Google Cloud Health Check Probe Ranges (`130.211.0.0/22`, `35.191.0.0/16`):** Learned why `fw-allow-health-check` with matching VM network tags (`allow-health-check`) is essential so GCP probes can verify backend health.
+5. **Clean Startup Script Deployment in Cloud Shell:** Learned to disable Bash `!` history expansion (`set +H`) and pass scripts via `--metadata-from-file=startup-script=...` rather than inline double-quoted strings.
+6. **Zero-Trust SSH with IAP (`35.235.240.0/20`) + Private Bastion:** Eliminated public SSH exposure while maintaining verified two-hop admin access.
+7. **Event-Driven Serverless Architecture & IAM Hygiene:** Built loop-safe Storage → Eventarc → Cloud Run Function → Pub/Sub pipelines and enforced least-privilege IAM offboarding.
 
 ---
 
@@ -72,5 +95,6 @@
 
 - [x] Add `GSP322` completion screenshots & Skill Badge proof (`5 screenshots`).
 - [x] Add `GSP313` completion screenshots & live browser proof (`18 screenshots`).
+- [x] Add `GSP342` Private GKE & Cloud Security completion screenshots & Intermediate Skill Badge proof (`13 screenshots`).
 - [ ] Drop `GSP315` completion screenshots & badge proof into `labs/gsp315-app-dev-environment-challenge/screenshots/`.
-- [ ] Complete next ACE track courses (**Essential Google Cloud Infrastructure: Foundation**, GKE, Cloud Monitoring) and add new lab folders & glossary terms.
+- [ ] Complete next ACE track courses (**Essential Google Cloud Infrastructure: Foundation**, Cloud Monitoring, Cloud SQL, Terraform/IaC) and add new lab folders & glossary terms.
